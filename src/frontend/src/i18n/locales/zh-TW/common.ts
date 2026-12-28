@@ -155,6 +155,13 @@ export default {
     pinned: '已置頂'
   },
   platform: {
+    discipline: '華東師範大學 · 哲學與人文設計',
+    readings: [
+      { label: '哲學原典', question: '柏拉圖為什麼把認識世界比作走出洞穴？' },
+      { label: '設計美學', question: '一把椅子的美，和坐上去的感受有什麼關係？' },
+      { label: '學術研讀', question: '讀同一段原典，兩種譯本會讓我們得出不同的結論嗎？' },
+      { label: '人文設計', question: '當圖書館只保留自助借閱機，誰會被擋在門外？' },
+    ],
     subtitle: '華東師範大學 · 哲學與人文設計',
     description: '設計之前，先思考。從哲學原典出發，探討人與器物、空間和技術的關係。',
     rag: 'RAG 增強生成',

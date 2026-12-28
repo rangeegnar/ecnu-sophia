@@ -532,6 +532,13 @@ export default {
     }
   },
   platform: {
+    discipline: '華東師範大学 · 哲学と人文デザイン',
+    readings: [
+      { label: '哲学原典', question: 'プラトンはなぜ世界を知ることを洞窟から出ることにたとえたのか。' },
+      { label: '美学', question: '椅子の美しさと座り心地には、どんな関係があるのか。' },
+      { label: '精読', question: '同じ一節でも、訳が違えば結論も変わるのか。' },
+      { label: 'デザイン', question: '貸出機しかない図書館では、誰が取り残されるのか。' },
+    ],
     subtitle: 'LLM駆動のエンタープライズ向けナレッジフレームワーク',
     description: 'RAG検索、エージェント推論、Wikiナレッジベースにより、ドキュメントを本当に理解し活用できます',
     rag: 'RAG拡張生成',
