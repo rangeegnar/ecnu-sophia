@@ -381,6 +381,11 @@ func (s *agentService) CreateAgentEngine(
 	hostApprovals := s.hostApprovals(chatModel)
 	s.registerSandboxShellIfAllowed(ctx, toolRegistry, sessionID, config, hostApprovals)
 	s.registerSandboxFileTools(ctx, toolRegistry, sessionID, config, hostApprovals)
+	if personal := PersonalFilesForTurn(ctx, sessionID, assistantMessageID); personal != nil {
+		for _, tool := range personal.Tools {
+			toolRegistry.RegisterTool(tool)
+		}
+	}
 	s.registerSecureFormTools(ctx, toolRegistry, sessionID, config)
 	s.registerWebPageFiles(ctx, toolRegistry, config, sessionID, assistantMessageID)
 	attachmentReader := s.registerAttachmentReader(ctx, toolRegistry, config, sessionID)

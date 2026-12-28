@@ -941,6 +941,9 @@ func (h *AgentStreamHandler) handleComplete(ctx context.Context, evt event.Event
 		// message-owned artifact path as local files, even without a sandbox.
 		delegated, _ := data.Artifacts.(types.MessageArtifacts)
 		delegated = delegated.Live()
+		if personal := service.PersonalFilesForTurn(h.ctx, h.sessionID, h.assistantMessageID); personal != nil {
+			delegated = mergeArtifactLists(delegated, personal.Artifacts())
+		}
 		h.assistantMessage.Artifacts = mergeArtifactLists(h.assistantMessage.Artifacts, delegated)
 		h.artifactCollector.BindArtifactsToMessage(context.WithoutCancel(h.ctx), h.assistantMessageID, delegated)
 

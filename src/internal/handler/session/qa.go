@@ -824,6 +824,9 @@ func (h *Handler) setupSSEStream(reqCtx *qaRequestContext, generateTitle bool, m
 
 	eventBus := event.NewEventBus()
 	asyncCtx, cancelCause := context.WithCancelCause(logger.CloneContext(baseCtx))
+	if mode == qaModeAgent {
+		asyncCtx = h.withPersonalFiles(asyncCtx, reqCtx)
+	}
 	// Detach HTTP cancellation, but keep the turn's lease-loss signal: once
 	// admission is lost another session may rebuild the shared machine.
 	propagateLeaseLoss := func() {
