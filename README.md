@@ -8,7 +8,7 @@
 
 思辨 Sophia 是一个面向哲学阅读与设计讨论的学生协作项目。我们在 [WeKnora v0.9.3](https://github.com/Tencent/WeKnora/tree/v0.9.3) 的工作台上，把原典、论文和研读笔记放在一起。比如，讨论建筑里的「留白」时，可以先查《道德经》第十一章，再对照不同译本，分清哪些是原文，哪些是自己的设计解读。
 
-[快速部署](#快速部署) · [模型和资料](#模型和资料) · [日常操作](#日常操作) · [目录结构](#目录结构) · [参与开发](#参与开发) · [反馈问题](https://github.com/rangeegnar/ecnu-sophia/issues)
+[快速部署](#快速部署) · [模型和资料](#模型和资料) · [个人产物](#个人产物) · [日常操作](#日常操作) · [目录结构](#目录结构) · [参与开发](#参与开发) · [反馈问题](https://github.com/rangeegnar/ecnu-sophia/issues)
 
 ![思辨 Sophia 登录页：左侧为双语题签和四个阅读主题，右侧使用本机账号登录](src/docs/sophia-login.png)
 
@@ -65,6 +65,53 @@ cd ecnu-sophia
 </details>
 
 **换了向量模型，旧文档怎么办？** 更换模型或维度后，旧向量不能直接当作新模型的检索索引。先保留原库和原始资料，确认可用的导出或重新解析方式，再估算调用量。建议另建匹配维度的知识库，先用少量文档验证检索效果，再决定是否批量导入。详见[本机数据说明](data/README.md)。
+
+## 个人产物
+
+登录后打开左侧[「产物」](http://127.0.0.1:18780/platform/artifacts)，点击文件名预览，点击右侧的下载按钮保存到电脑。**知识库放供检索的资料，「产物」放智能体为你生成的文件。** 保存为产物不会自动入库或向量化。
+
+启用个人文件工具后，可以让两个智能体接着完成一份笔记：
+
+1. 在「智能推理」中说：「把刚才对『留白』的讨论整理成原文、译文、设计解读三栏，实际保存为 `留白研读.md`。」
+2. 同一账号、同一工作区，换一个已启用工具的智能体，新开对话说：「读取我的 `留白研读.md`，把标题『设计解读』改为『设计解读与疑问』，保存后读回核对。」
+3. 回到「产物」查看结果。同一会话内的修改按版本归组；换会话编辑时，新版归属当前回答，原会话保留原件。按文件名读取时取自己可见的最新版本。
+
+不同账号可以各自保存同名文件。服务端按工作区、登录用户和会话归属检查权限，下载时再次鉴权。**同学之间请使用独立账号**，不要共用登录信息。工具只处理自己通过这些工具创建的 UTF-8 文本文件（`.md`、`.txt`、`.csv`、`.tsv`、`.json`），单个文件最大 2 MiB。不需要开启沙箱，也不提供对主机目录的访问。
+
+<details>
+<summary>维护者：如何在新安装中启用个人文件工具</summary>
+
+默认的上游后端镜像不包含这组工具，单独执行 `./school build` 只会构建前端。以下步骤适用于**已初始化的新安装**；已迁移且锁定镜像的实例不要套用。
+
+1. 在仓库根目录从本项目源码构建后端，并将指向模板的符号链接换成本机配置副本。已有的普通文件无需复制。
+
+   ```bash
+   docker build -f src/docker/Dockerfile.app -t ecnu-sophia-app:local src
+   if [ -L runtime/api.yaml ]; then
+     cp --remove-destination runtime/templates/api.yaml runtime/api.yaml
+   fi
+   ```
+
+2. 编辑本机 `runtime/api.yaml` 中已有的 `services.app`，合并以下字段，保留其他配置。示例中的 `42` 是虚构的工作区 ID，请替换为本机实际值；每个智能体都要写完整的 `工作区ID:智能体ID`，多个条目用英文逗号分隔，不加空格。
+
+   ```yaml
+   services:
+     app:
+       image: ecnu-sophia-app:local
+       environment:
+         SOPHIA_PERSONAL_FILE_AGENTS: "42:builtin-smart-reasoning,42:builtin-wiki-researcher"
+         WEKNORA_SANDBOX_DOCKER_ENABLED: "false"
+   ```
+
+3. 执行 `./school start`，再执行 `./school check`。只对列出的智能体、网页端普通会话和智能推理模式生效。新建智能体不会自动加入；移除配置项并重新启动即可停用工具，不会删除已有产物。
+
+[权限回归测试](src/internal/handler/session/personal_files_test.go)使用两个测试身份和内存存储，不调用校园 API。已安装 Go 1.26 和 C 编译器的开发者可在仓库根目录运行：
+
+```bash
+(cd src && go test ./internal/handler/session -run '^TestPersonalFilesOwnership$' -count=1)
+```
+
+</details>
 
 ## 日常操作
 
