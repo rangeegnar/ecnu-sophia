@@ -2585,18 +2585,18 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
             </div>
           </div>
           <p v-if="kbInfo?.description" class="document-subtitle">{{ kbInfo.description }}</p>
-          <p v-if="canEdit && unsupportedFileTypes.length" class="parser-hint" @click="goToParserSettings">
+          <p v-if="canEdit && unsupportedFileTypes.length" class="parser-hint">
             <t-icon name="info-circle" class="parser-hint-icon" />
             <span>{{$t('knowledgeBase.unsupportedTypesHint', {
               types: unsupportedFileTypes.map(t => '.' + t).join('、')
             })
               }}</span>
-            <span class="parser-hint-link">{{ $t('knowledgeBase.goToParserSettings') }} →</span>
+            <button type="button" class="parser-hint-link" @click="goToParserSettings">{{ $t('knowledgeBase.goToParserSettings') }} →</button>
           </p>
-          <p v-if="missingStorageEngine" class="storage-engine-warning" @click="handleOpenKBSettings">
+          <p v-if="missingStorageEngine" class="storage-engine-warning">
             <t-icon name="info-circle" class="warning-icon" />
             <span>{{ $t('knowledgeBase.missingStorageEngine') }}</span>
-            <span class="warning-link">{{ $t('knowledgeBase.goToStorageSettings') }} →</span>
+            <button type="button" class="warning-link" @click="handleOpenKBSettings">{{ $t('knowledgeBase.goToStorageSettings') }} →</button>
           </p>
         </div>
       </div>
@@ -3448,7 +3448,8 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
     padding: 4px 8px;
     margin: -4px -8px;
     font: inherit;
-    color: var(--td-text-color-secondary);
+    font-family: var(--sophia-serif);
+    color: var(--sophia-ink);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
@@ -3458,8 +3459,8 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
     transition: all var(--app-motion-instant) ease;
 
     &:hover:not(:disabled) {
-      color: var(--td-success-color);
-      background: var(--td-bg-color-container);
+      color: var(--td-brand-color);
+      background: var(--sophia-tint);
     }
 
     &:disabled {
@@ -3504,7 +3505,7 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
 
   .document-subtitle {
     margin: 0;
-    color: var(--td-text-color-placeholder);
+    color: var(--sophia-muted);
     font-family: var(--app-font-family);
     font-size: var(--app-text-base);
     font-weight: 400;
@@ -3516,14 +3517,13 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
     align-items: center;
     gap: 4px;
     margin: 2px 0 0;
-    color: var(--td-warning-color);
+    color: var(--sophia-muted);
     font-size: var(--app-text-sm);
     line-height: 1.4;
-    cursor: pointer;
     transition: color var(--app-motion-fast) ease;
 
     &:hover {
-      color: var(--td-warning-color-active);
+      color: var(--sophia-ink);
 
       .parser-hint-link {
         text-decoration: underline;
@@ -3536,6 +3536,11 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
     }
 
     .parser-hint-link {
+      border: none;
+      background: transparent;
+      font: inherit;
+      padding: 4px;
+      cursor: pointer;
       color: var(--td-brand-color);
       margin-left: 2px;
       white-space: nowrap;
@@ -3547,14 +3552,13 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
     align-items: center;
     gap: 4px;
     margin: 2px 0 0;
-    color: var(--td-warning-color);
+    color: var(--sophia-muted);
     font-size: var(--app-text-sm);
     line-height: 1.4;
-    cursor: pointer;
     transition: color var(--app-motion-fast) ease;
 
     &:hover {
-      color: var(--td-warning-color-active);
+      color: var(--sophia-ink);
 
       .warning-link {
         text-decoration: underline;
@@ -3567,6 +3571,11 @@ const handleKBEditorSuccess = (kbIdValue: string) => {
     }
 
     .warning-link {
+      border: none;
+      background: transparent;
+      font: inherit;
+      padding: 4px;
+      cursor: pointer;
       color: var(--td-brand-color);
       margin-left: 2px;
       white-space: nowrap;

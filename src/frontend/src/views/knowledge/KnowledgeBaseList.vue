@@ -41,6 +41,9 @@
         <div v-if="hasUninitializedKbs" class="warning-banner">
           <t-icon name="info-circle" size="16px" />
           <span>{{ $t('knowledgeList.uninitializedBanner') }}</span>
+          <button type="button" class="model-shortcut" v-if="canManageModels" @click="openModelSettings">
+            {{ $t('settings.modelManagement') }} <t-icon name="arrow-right" size="16px" />
+          </button>
         </div>
 
         <!-- 骨架屏占位 -->
@@ -254,6 +257,9 @@
                     </t-tooltip>
                   </div>
                 </div>
+                <span v-if="!isInitialized(kb)" class="configuration-state">
+                  {{ $t('knowledgeList.setupPending') }}
+                </span>
                 <div v-if="!authStore.isLiteMode && showKbOriginBadge(kb)" class="bottom-right">
                   <ResourceOriginBadge :variant="kbOriginVariant(kb)" :creator-name="kb.creator_name" />
                 </div>
@@ -487,6 +493,9 @@
                     </t-tooltip>
                   </div>
                 </div>
+                <span v-if="!isInitialized(kb)" class="configuration-state">
+                  {{ $t('knowledgeList.setupPending') }}
+                </span>
                 <div v-if="!authStore.isLiteMode && showKbOriginBadge(kb)" class="bottom-right">
                   <ResourceOriginBadge :variant="kbOriginVariant(kb)" :creator-name="kb.creator_name" />
                 </div>
@@ -722,6 +731,7 @@ import { deleteKnowledgeBase, duplicateKnowledgeBase, togglePinKnowledgeBase } f
 import { useChatResourcesStore } from '@/stores/chatResources'
 import { formatStringDate } from '@/utils/index'
 import { useUIStore } from '@/stores/ui'
+import { SETTINGS_MANAGEMENT_SHORTCUT_MIN_ROLE } from '@/config/settingsAccess'
 import { useAuthStore } from '@/stores/auth'
 import { useOrganizationStore } from '@/stores/organization'
 import { listOrganizationSharedKnowledgeBases, type SharedKnowledgeBase, type OrganizationSharedKnowledgeBaseItem, type SourceFromAgentInfo } from '@/api/organization'
@@ -1494,9 +1504,18 @@ const isWikiKb = (kb: unknown) =>
   !!(kb as { indexing_strategy?: { wiki_enabled?: boolean } } | null | undefined)?.indexing_strategy?.wiki_enabled
 
 // 计算是否有未初始化的知识库
-const hasUninitializedKbs = computed(() => {
-  return kbs.value.some(kb => !isInitialized(kb))
-})
+const hasUninitializedKbs = computed(() => kbs.value.some(kb => !isInitialized(kb)))
+
+// Same write-access gate as the model shortcut in UserMenu.
+const canManageModels = computed(() =>
+  authStore.canAccessAllTenants ||
+  authStore.isSystemAdmin ||
+  authStore.hasRole(SETTINGS_MANAGEMENT_SHORTCUT_MIN_ROLE.models),
+)
+const openModelSettings = () => {
+  uiStore.openSettings()
+  router.push({ path: '/platform/settings', query: { section: 'models' } })
+}
 
 const handleCardClick = (kb: KB) => {
   // Track this open in the per-user "recent" list before navigating —
@@ -1630,10 +1649,7 @@ watch(keyword, () => { collapsedKbSections.value = new Set() })
     gap: 8px;
     margin: 0;
     color: var(--td-text-color-primary);
-    font-family: var(--app-font-family);
-    font-size: var(--app-text-4xl);
-    font-weight: 600;
-    line-height: 32px;
+    font: var(--sophia-title);
   }
 
 }
@@ -1748,24 +1764,37 @@ watch(keyword, () => { collapsedKbSections.value = new Set() })
 .warning-banner {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 16px;
-  margin-bottom: 20px;
-  background: var(--td-warning-color-light);
-  border: 1px solid var(--td-warning-color-focus);
-  border-radius: var(--app-radius-sm);
-  color: var(--td-warning-color);
-  font-family: var(--app-font-family);
-  font-size: var(--app-text-base);
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  padding: 9px 16px;
+  margin-bottom: 18px;
+  background: var(--sophia-canvas);
+  border-left: 3px solid var(--sophia-gold);
+  color: var(--sophia-ink);
+  font-size: var(--app-text-md);
+  line-height: 1.7;
+  > .t-icon { color: var(--sophia-gold); }
+  > span:not(.t-icon) { flex: 1 1 25em; }
+}
 
-  .t-icon {
-    color: var(--td-warning-color);
-    flex-shrink: 0;
-  }
+.model-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  min-height: 30px;
+  background: transparent;
+  color: var(--td-brand-color);
+  font: inherit;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  &:hover { text-decoration: underline; text-underline-offset: 3px; }
 }
 
 .kb-card-wrap {
   .resource-card-grid();
+  gap: 14px;
 }
 
 .kb-section-header {
@@ -1776,12 +1805,44 @@ watch(keyword, () => { collapsedKbSections.value = new Set() })
   // Keep card-level hover and focus in sync with agents and shared spaces.
   .resource-card();
   .resource-card-footer();
+  border-radius: var(--app-radius-sm);
+  min-height: 172px;
+  padding: 16px;
+
+  .card-header {
+    align-items: flex-start;
+    min-height: 46px;
+    margin-bottom: 10px;
+  }
+
+  .card-title-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    font: 600 var(--app-text-xl)/1.5 var(--sophia-serif);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  .configuration-state {
+    font-size: var(--app-text-sm);
+    color: var(--td-brand-color);
+    margin-left: auto;
+  }
+
+  &:hover, &:focus-within {
+    box-shadow: none;
+    border-color: var(--sophia-gold);
+  }
 
   :deep(.kb-type-avatar) {
+    margin-top: 4px;
     width: 16px;
     height: 16px;
     background: transparent;
-    color: var(--td-text-color-secondary);
+    color: var(--td-brand-color);
     transition: color var(--app-motion-fast);
   }
 
@@ -1813,18 +1874,17 @@ watch(keyword, () => { collapsedKbSections.value = new Set() })
   }
 
   .card-bottom {
-    border-top: 0;
-    padding-top: 4px;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    border-top: 1px solid var(--sophia-rule);
+    padding-top: 10px;
+    font-variant-numeric: tabular-nums;
   }
 
   :deep(.resource-origin-badge) {
     background: transparent;
     color: var(--td-text-color-secondary);
     font-weight: 400;
-  }
-
-  &.uninitialized {
-    opacity: 0.9;
   }
 
   .kb-favorite-star {
