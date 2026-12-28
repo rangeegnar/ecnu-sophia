@@ -155,6 +155,13 @@ export default {
     pinned: '고정됨'
   },
   platform: {
+    discipline: '화동사범대학교 · 철학과 인문 디자인',
+    readings: [
+      { label: '철학 원전', question: '플라톤은 왜 세상을 알아가는 일을 동굴에서 나오는 것에 비유했을까?' },
+      { label: '미학', question: '의자의 아름다움은 앉았을 때의 느낌과 어떤 관계가 있을까?' },
+      { label: '정독', question: '같은 구절을 다르게 번역하면 결론도 달라질까?' },
+      { label: '디자인', question: '도서관에 무인 대출기만 남는다면 누가 소외될까?' },
+    ],
     subtitle: '대규모 언어 모델 기반 엔터프라이즈 지식 프레임워크',
     description: 'RAG 검색, 에이전트 추론, Wiki 지식베이스로 문서를 진정으로 이해하고 활용합니다',
     rag: 'RAG 강화 생성',

@@ -532,6 +532,13 @@ export default {
     }
   },
   platform: {
+    discipline: 'ECNU · Philosophy & Humanistic Design',
+    readings: [
+      { label: 'Philosophy', question: 'Why does Plato compare learning to leaving a cave?' },
+      { label: 'Aesthetics', question: 'What does the beauty of a chair have to do with how it feels to sit in it?' },
+      { label: 'Reading', question: 'Can two translations of the same passage lead us to different conclusions?' },
+      { label: 'Design', question: 'Who gets left out when a library offers only self-service checkout?' },
+    ],
     subtitle: 'ECNU · Philosophy & Humanistic Design',
     description: 'Before we design, we think.',
     rag: 'RAG Enhanced Generation',

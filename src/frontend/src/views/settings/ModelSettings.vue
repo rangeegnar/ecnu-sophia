@@ -50,8 +50,8 @@
             <template #icon><play-circle-icon /></template>
             {{ $t('modelSettings.actions.debugModel') }}
           </t-button>
-          <t-button v-if="authStore.hasRole('admin')" theme="default" variant="text" size="small"
-            class="model-header-action" @click="openAddDialog">
+          <t-button v-if="authStore.hasRole('admin')" theme="primary" size="small"
+            class="model-add-primary" @click="openAddDialog()">
             <template #icon><add-icon /></template>
             {{ $t('modelSettings.actions.addModel') }}
           </t-button>
@@ -86,6 +86,15 @@
         </div>
         <div v-else-if="!loading && filteredModels.length === 0 && !authStore.hasRole('admin')" class="empty-state">
           <t-empty :description="emptyHint" />
+        </div>
+        <div v-else-if="!loading && !allModels.length && activeTypeFilter === 'all' && authStore.hasRole('admin')"
+          class="api-starters" data-guide="settings-add-model">
+          <button v-for="(type, index) in starterTypes" :key="type" type="button" @click="openAddDialog(type)">
+            <span class="starter-number" aria-hidden="true">{{ String(index + 1).padStart(2, '0') }}</span>
+            <strong>{{ typeLabel(type) }}</strong>
+            <span class="starter-description">{{ $t('modelSettings.' + type + '.desc') }}</span>
+            <span class="starter-action"><add-icon /> {{ $t('modelSettings.actions.addModel') }}</span>
+          </button>
         </div>
         <div v-else-if="!loading" class="model-grid">
           <div v-for="model in filteredModels" :key="`${model._modelType}-${model.id}`" class="model-card" :class="[
@@ -174,7 +183,7 @@
             type="button"
             class="model-card model-card--add"
             data-guide="settings-add-model"
-            @click="openAddDialog"
+            @click="openAddDialog()"
           >
             <span class="model-card--add__icon" aria-hidden="true">
               <add-icon />
@@ -577,8 +586,9 @@ const loadModels = async () => {
 }
 
 // 打开添加对话框；类型在抽屉内选择，此处仅按当前 Tab 预填默认值
-const openAddDialog = () => {
-  currentModelType.value = activeTypeFilter.value === 'all' ? 'chat' : activeTypeFilter.value
+const starterTypes = ['chat', 'embedding', 'rerank'] as const
+const openAddDialog = (type?: ModelType) => {
+  currentModelType.value = type ?? (activeTypeFilter.value === 'all' ? 'chat' : activeTypeFilter.value)
   editingModel.value = null
   showDialog.value = true
 }
@@ -1002,6 +1012,7 @@ useAssistantDataChange(() => { void loadModels() }, { areas: ['model'] })
   }
 
   h2 {
+    font: var(--sophia-title);
     margin: 0;
   }
 
@@ -1022,6 +1033,45 @@ useAssistantDataChange(() => { void loadModels() }, { areas: ['model'] })
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.model-add-primary.t-button {
+  min-height: 32px;
+  padding-inline: 14px;
+  border-radius: var(--app-radius-sm);
+  font-size: var(--app-text-md);
+}
+
+.api-starters {
+  border-top: 1px solid var(--sophia-rule);
+  button {
+    display: grid;
+    grid-template-columns: 32px minmax(108px, 16%) 1fr auto;
+    align-items: center;
+    gap: 8px 16px;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    padding: 22px 16px;
+    background: transparent;
+    color: var(--sophia-ink);
+    border: none;
+    border-bottom: 1px solid var(--sophia-rule);
+    cursor: pointer;
+    &:hover, &:focus-visible { background: var(--sophia-tint); }
+    &:focus-visible { outline: 2px solid var(--td-brand-color); outline-offset: -2px; }
+  }
+  strong { font: 600 var(--app-text-2xl)/1.5 var(--sophia-serif); }
+  .starter-number { font: italic var(--app-text-2xl) var(--sophia-latin); color: var(--sophia-gold); }
+  .starter-description { color: var(--sophia-muted); line-height: 1.6; }
+  .starter-action { display: inline-flex; gap: 6px; align-items: center; color: var(--td-brand-color); }
+}
+@container (max-width: 620px) {
+  .api-starters {
+    button { grid-template-columns: auto 1fr auto; gap: 6px 10px; padding: 16px 8px; }
+    .starter-description { grid-column: 2 / -1; }
+    .starter-action { grid-row: 1; grid-column: 3; }
+  }
 }
 
 .model-header-action.t-button {

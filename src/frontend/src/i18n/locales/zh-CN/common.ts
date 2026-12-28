@@ -155,6 +155,13 @@ export default {
     pinned: '已置顶'
   },
   platform: {
+    discipline: '华东师范大学 · 哲学与人文设计',
+    readings: [
+      { label: '哲学原典', question: '柏拉图为什么把认识世界比作走出洞穴？' },
+      { label: '设计美学', question: '一把椅子的美，和坐上去的感受有什么关系？' },
+      { label: '学术研读', question: '读同一段原典，两种译本会让我们得出不同的结论吗？' },
+      { label: '人文设计', question: '当图书馆只保留自助借阅机，谁会被挡在门外？' },
+    ],
     subtitle: '华东师范大学 · 哲学与人文设计',
     description: '设计之前，先思考。从哲学原典出发，探讨人与器物、空间和技术的关系。',
     rag: '哲学原典',

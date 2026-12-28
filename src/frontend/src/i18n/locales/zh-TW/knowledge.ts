@@ -1035,6 +1035,7 @@ export default {
     create: '新建知識庫',
     subtitle: '管理和組織您的知識庫，支援文件型和問答型知識庫',
     sharedToOrgs: '已共享給 {count} 個空間',
+    setupPending: '待設定',
     uninitializedBanner: '部分知識庫尚未初始化，需要先在設定中設定模型資訊才能新增知識文件',
     features: {
       knowledgeGraph: '知識圖譜',

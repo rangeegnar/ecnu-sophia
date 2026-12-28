@@ -264,7 +264,7 @@ export default {
   },
   modelSettings: {
     title: 'Настройки моделей',
-    description: 'Управление типами AI‑моделей: локальные (Ollama) и удалённые API',
+    description: 'Выберите задачу и укажите адрес API, идентификатор модели и ключ API, предоставленные ECNU.',
     copySuffix: ' копия',
     builtinTag: 'Встроенная',
     moreActions: 'Дополнительные действия',
@@ -580,7 +580,7 @@ export default {
       },
       modelNamePlaceholder: {
         local: 'например: llama2:latest',
-        remote: 'например: gpt-4, claude-3-opus',
+        remote: 'Идентификатор модели из API ECNU',
         localVllm: 'например: llava:latest',
         remoteVllm: 'например: gpt-4-vision-preview',
         remoteAsr: 'например: whisper-1'

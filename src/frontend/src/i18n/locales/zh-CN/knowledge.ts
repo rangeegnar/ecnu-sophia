@@ -1035,7 +1035,8 @@ export default {
     create: '新建知识库',
     subtitle: '管理和组织您的知识库，支持文档型和问答型知识库',
     sharedToOrgs: '已共享给 {count} 个空间',
-    uninitializedBanner: '部分知识库尚未初始化，需要先在设置中配置模型信息才能添加知识文档',
+    setupPending: '待配置',
+    uninitializedBanner: '标有「待配置」的知识库还不能添加文档。请先添加模型，再到对应知识库的设置中选择模型。',
     features: {
       knowledgeGraph: '知识图谱',
       multimodal: '多模态',

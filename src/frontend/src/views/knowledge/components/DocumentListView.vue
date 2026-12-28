@@ -547,8 +547,8 @@ const handleAction = (action: 'download' | 'edit' | 'reparse' | 'cancel-parse' |
   font-weight: 500;
   font-family: var(--app-font-family);
   color: var(--td-text-color-secondary);
-  background: var(--td-bg-color-container);
-  border-bottom: 0;
+  background: var(--sophia-canvas);
+  border-bottom: 1px solid var(--sophia-rule);
   transition: border-radius var(--app-motion-fast) ease, box-shadow var(--app-motion-base) ease;
 
   &.is-stuck {
@@ -650,6 +650,7 @@ const handleAction = (action: 'download' | 'edit' | 'reparse' | 'cancel-parse' |
 .doc-list-row {
   position: relative;
   min-height: 68px;
+  border-bottom: 1px solid color-mix(in srgb, var(--sophia-rule) 58%, transparent);
   padding-top: 10px;
   padding-bottom: 10px;
   box-sizing: border-box;
@@ -660,8 +661,9 @@ const handleAction = (action: 'download' | 'edit' | 'reparse' | 'cancel-parse' |
   transition: background-color var(--app-motion-base) ease, box-shadow var(--app-motion-base) ease, border-color var(--app-motion-base) ease;
 
   &:hover:not(.selected),
+  &:focus-within:not(.selected),
   &.menu-open:not(.selected) {
-    background: var(--td-bg-color-secondarycontainer);
+    background: var(--sophia-tint);
   }
 
   &:focus-within .row-more-btn,
@@ -748,13 +750,18 @@ const handleAction = (action: 'download' | 'edit' | 'reparse' | 'cancel-parse' |
 }
 
 .row-file-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
   min-width: 0;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--app-text-base);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: 1.55;
   text-align: left;
   border: 0;
   padding: 0;
@@ -774,7 +781,7 @@ const handleAction = (action: 'download' | 'edit' | 'reparse' | 'cancel-parse' |
   overflow: hidden;
   text-overflow: ellipsis;
   font-size: var(--app-text-sm);
-  color: var(--td-text-color-placeholder);
+  color: var(--sophia-muted);
 }
 
 .row-file-folder {
