@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Local, independent development stack. Never read settings from a parent project.
+set -euo pipefail
+cd "$(dirname "$0")"
+umask 077
+unset COMPOSE_PROFILES
+init_env() {
+  if [[ -e .env || -L .env ]]; then
+    [[ -f .env && ! -L .env ]] && grep -qx '# ecnu-sophia: team-dev' .env || {
+      echo "Existing .env is not a team-dev file. Use a fresh clone instead." >&2
+      return 1
+    }
+    return
+  fi
+  command -v openssl >/dev/null || { echo "OpenSSL is required." >&2; return 1; }
+  local temp key value
+  temp=$(mktemp .env.sophia.XXXXXX)
+  trap 'rm -f -- "$temp"; trap - RETURN' RETURN
+  cat > "$temp" <<'DEFAULTS'
+# ecnu-sophia: team-dev
+WEKNORA_VERSION=v0.9.3
+DEFAULT_LOCALE=zh-CN
+WEKNORA_LANGUAGE=zh-CN
+DB_DRIVER=postgres
+DB_HOST=postgres
+DB_USER=sophia_dev
+DB_NAME=sophia_dev
+AUTO_MIGRATE=true
+STORAGE_TYPE=local
+RETRIEVE_DRIVER=postgres
+STREAM_MANAGER_TYPE=redis
+REDIS_ADDR=redis:6379
+DISABLE_REGISTRATION=false
+WEKNORA_SANDBOX_DOCKER_ENABLED=false
+LANGFUSE_ENABLED=false
+TZ=Asia/Shanghai
+LOG_LEVEL=warn
+DEFAULTS
+  for key in SYSTEM_AES_KEY JWT_SECRET DB_PASSWORD REDIS_PASSWORD; do
+    value=$(openssl rand -hex 32)
+    printf '%s=%s\n' "$key" "$value" >> "$temp"
+  done
+  ln "$temp" .env
+  echo "Created a local .env. Keep it private and retain it with your local data."
+}
+dc() {
+  docker compose --project-name ecnu-sophia-dev --env-file .env \
+    -f docker-compose.yml -f compose.team.yml "$@"
+}
+export VITE_FRONTEND_COMMIT="$(git rev-parse --short HEAD 2>/dev/null || echo dev)"
+case "${1:-help}" in
+  up|check|stop|ps|build|logs) init_env ;;
+  *) echo 'Usage: ./dev up | check | stop | ps | logs | build'; exit 2 ;;
+esac
+case "$1" in
+  check) dc config --quiet; dc config --services ;;
+  up) # Docker needs this mount point before the source is mounted read-only.
+      mkdir -p frontend/node_modules
+      dc up -d --no-build --wait --wait-timeout 360 frontend
+      echo 'Sophia: http://127.0.0.1:5173/login' ;;
+  stop) dc stop -t 60 ;;
+  ps) dc ps -a ;;
+  logs) dc logs --tail 80 frontend ;;
+  build) dc exec -T frontend npm run build -- --outDir /tmp/sophia-dist --emptyOutDir ;;
+esac

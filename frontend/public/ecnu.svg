@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" color="white"><rect fill="#a6192e" width="120" height="120" rx="20"/><g transform="translate(2 0)"><g fill="none" stroke="currentColor" stroke-width="6.6" stroke-linejoin="miter" stroke-linecap="square">
+<path d="M9 23 Q37 20 58 38 Q79 20 107 23 V86 Q79 84 58 100 Q37 84 9 86 Z"/>
+<path d="M58 39 V98 M22 39 Q37 40 46 48 M22 54 Q37 55 46 63 M22 69 Q37 70 46 78 M70 48 Q79 40 94 39 M70 63 Q79 55 94 54 M70 78 Q79 70 94 69"/>
+</g></g></svg>

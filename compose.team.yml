@@ -1,0 +1,63 @@
+# Merge with docker-compose.yml via ./dev. New databases and no local inference services.
+services:
+  frontend: !override
+    image: node:24.24.0-bookworm-slim
+    working_dir: /workspace/frontend
+    command: ["sh", "-ec", "npm ci --prefer-offline --maxsockets=5 --no-audit --no-fund && exec npm run dev -- --host 0.0.0.0 --strictPort"]
+    environment:
+      VITE_DEV_PROXY_TARGET: http://app:8080
+      VITE_FRONTEND_COMMIT: ${VITE_FRONTEND_COMMIT:-unknown}
+    volumes:
+      - ./frontend:/workspace/frontend:ro
+      - dev-modules:/workspace/frontend/node_modules
+      - dev-npm:/root/.npm
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/login').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 240s
+    networks: [WeKnora-network]
+  app:
+    image: wechatopenai/weknora-app:v0.9.3
+    build: !reset null
+    container_name: !reset null
+    ports: !override ["127.0.0.1:18881:8080"]
+    environment:
+      FRONTEND_BASE_URL: http://127.0.0.1:5173
+      OLLAMA_BASE_URL: http://127.0.0.1:11434
+      OLLAMA_OPTIONAL: "true"
+      WEKNORA_SANDBOX_DOCKER_ENABLED: "false"
+      WEKNORA_ASYNQ_CORE_CONCURRENCY: "2"
+      WEKNORA_ASYNQ_ENRICHMENT_CONCURRENCY: "2"
+      GOMEMLIMIT: 750MiB
+      GOMAXPROCS: "4"
+    restart: "no"
+  postgres:
+    container_name: !reset null
+    # The bootstrap server listens only on a Unix socket. Wait for the final TCP server.
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "${DB_USER}", "-d", "${DB_NAME}"]
+      interval: 4s
+      timeout: 4s
+      retries: 18
+      start_period: 30s
+    restart: "no"
+  redis:
+    container_name: !reset null
+    restart: "no"
+    volumes: !override [dev-redis:/data]
+  docreader-auth-init:
+    image: wechatopenai/weknora-docreader:v0.9.3
+  docreader:
+    image: wechatopenai/weknora-docreader:v0.9.3
+    container_name: !reset null
+    restart: "no"
+volumes:
+  dev-modules: {}
+  dev-npm: {}
+  dev-redis: {}

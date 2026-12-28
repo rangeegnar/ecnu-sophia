@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600">
+  <defs>
+    <linearGradient id="bg2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFAF3"/>
+      <stop offset="100%" stop-color="#F6E5D8"/>
+    </linearGradient>
+    <linearGradient id="brand2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9F1C33"/>
+      <stop offset="100%" stop-color="#BC3B48"/>
+    </linearGradient>
+    <filter id="soft2" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#631329" flood-opacity="0.12"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="600" fill="url(#bg2)"/>
+  <circle cx="120" cy="90" r="120" fill="#BC3B48" opacity="0.05"/>
+  <circle cx="700" cy="520" r="140" fill="#DB7860" opacity="0.06"/>
+
+  <text x="64" y="84" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="32" font-weight="700" fill="#631329">混合检索</text>
+  <text x="64" y="116" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="15" fill="#9F1C33">读《庄子》时，除了“游”字，还能从哪里入手？</text>
+
+  <g filter="url(#soft2)">
+    <rect x="64" y="148" width="672" height="396" rx="20" fill="#FFFFFF"/>
+  </g>
+
+  <!-- BM25 -->
+  <g transform="translate(96, 184)">
+    <rect width="184" height="220" rx="14" fill="#FFFCF4" stroke="#D7B984" stroke-width="1.5"/>
+    <rect width="184" height="48" rx="14" fill="#F9EACD"/>
+    <rect y="34" width="184" height="14" fill="#F9EACD"/>
+    <text x="92" y="31" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="16" font-weight="700" fill="#815120" text-anchor="middle">关键词检索</text>
+    <g font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" fill="#68421E">
+      <rect x="20" y="70" width="144" height="30" rx="8" fill="#FFFFFF" stroke="#E6CFA5"/><text x="92" y="90" text-anchor="middle">游</text>
+      <rect x="20" y="110" width="144" height="30" rx="8" fill="#FFFFFF" stroke="#E6CFA5"/><text x="92" y="130" text-anchor="middle">逍遥游</text>
+      <rect x="20" y="150" width="144" height="30" rx="8" fill="#FFFFFF" stroke="#E6CFA5"/><text x="92" y="170" text-anchor="middle">游心</text>
+    </g>
+    <text x="92" y="206" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="600" fill="#754823" text-anchor="middle">找到原句</text>
+  </g>
+
+  <!-- Vector -->
+  <g transform="translate(308, 184)">
+    <rect width="184" height="220" rx="14" fill="#F6F8FA" stroke="#A7B9CC" stroke-width="1.5"/>
+    <rect width="184" height="48" rx="14" fill="#E1EAF0"/>
+    <rect y="34" width="184" height="14" fill="#E1EAF0"/>
+    <text x="92" y="31" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="16" font-weight="700" fill="#3D516D" text-anchor="middle">语义检索</text>
+    <g font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" fill="#243B55">
+      <rect x="20" y="70" width="144" height="30" rx="8" fill="#FFFFFF" stroke="#C7D6E5"/><text x="92" y="90" text-anchor="middle">心的自由</text>
+      <rect x="20" y="110" width="144" height="30" rx="8" fill="#FFFFFF" stroke="#C7D6E5"/><text x="92" y="130" text-anchor="middle">无所依待</text>
+      <rect x="20" y="150" width="144" height="30" rx="8" fill="#FFFFFF" stroke="#C7D6E5"/><text x="92" y="170" text-anchor="middle">超越束缚</text>
+    </g>
+    <text x="92" y="206" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="600" fill="#455E79" text-anchor="middle">寻找相近表达</text>
+  </g>
+
+  <!-- Graph -->
+  <g transform="translate(520, 184)">
+    <rect width="184" height="220" rx="14" fill="#FFF6F3" stroke="#E2AF9F" stroke-width="1.5"/>
+    <rect width="184" height="48" rx="14" fill="#F6E5D8"/>
+    <rect y="34" width="184" height="14" fill="#F6E5D8"/>
+    <text x="92" y="31" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="16" font-weight="700" fill="#631329" text-anchor="middle">知识图谱</text>
+    <g font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="12.5" fill="#531326">
+      <rect x="20" y="70" width="144" height="30" rx="8" fill="#FFFFFF" stroke="#EBC8BC"/><text x="92" y="90" text-anchor="middle">庄周</text>
+      <rect x="20" y="110" width="144" height="30" rx="8" fill="#FFFFFF" stroke="#EBC8BC"/><text x="92" y="130" text-anchor="middle">鲲鹏</text>
+      <rect x="20" y="150" width="144" height="30" rx="8" fill="#FFFFFF" stroke="#EBC8BC"/><text x="92" y="170" text-anchor="middle">《逍遥游》</text>
+    </g>
+    <text x="92" y="206" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="13" font-weight="600" fill="#9F1C33" text-anchor="middle">梳理概念关联</text>
+  </g>
+
+  <g stroke="#BC3B48" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M188 412 V446 H400 V470" marker-end="url(#arr2)"/>
+    <path d="M400 412 V470" marker-end="url(#arr2)"/>
+    <path d="M612 412 V446 H400" />
+  </g>
+
+  <g transform="translate(220, 478)">
+    <rect width="360" height="50" rx="14" fill="url(#brand2)" filter="url(#soft2)"/>
+    <text x="180" y="31" font-family="Microsoft YaHei, PingFang SC, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFFFFF" text-anchor="middle">汇总检索结果，回到原文</text>
+  </g>
+
+  <defs>
+    <marker id="arr2" markerWidth="9" markerHeight="9" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 9 3, 0 6" fill="#BC3B48"/>
+    </marker>
+  </defs>
+</svg>
