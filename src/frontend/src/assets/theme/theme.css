@@ -296,3 +296,46 @@ select:-webkit-autofill {
     --z-popover: 3000;
     --z-toast: 5000;
 }
+
+/* Sophia — paper, ink and rules. Keep red for selection, links and primary actions. */
+:root:root {
+  --sophia-serif: "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  --sophia-latin: "Cormorant Garamond", "Baskerville", Georgia, "Times New Roman", serif;
+  --sophia-wine: #86172b;
+  --sophia-cream: #fff8e9;
+  --sophia-paper: #fffefa;
+  --sophia-canvas: #f7f6f2;
+  --sophia-rule: #dedbd2;
+  --sophia-ink: #211f1c;
+  --sophia-muted: #68645d;
+  --sophia-gold: #907247;
+  --sophia-tint: color-mix(in srgb, var(--td-brand-color) 7%, var(--sophia-paper));
+  --sophia-folio: var(--app-text-xs)/1.4 var(--app-font-family);
+  --sophia-title: 600 clamp(1.5rem, 1.25rem + .6vw, 2rem)/1.35 var(--sophia-serif);
+}
+:root:root[theme-mode="dark"] {
+  --sophia-wine: #461622;
+  --sophia-paper: #22211f;
+  --sophia-canvas: #191917;
+  --sophia-rule: #423f39;
+  --sophia-ink: #f3f0e9;
+  --sophia-muted: #b9b5ae;
+  --sophia-gold: #c3aa7c;
+}
+:root:root, :root:root[theme-mode] {
+  --td-bg-color-container: var(--sophia-paper);
+  --td-bg-color-sidebar: var(--sophia-canvas);
+  --td-bg-color-settings-modal: var(--sophia-canvas);
+  --td-bg-color-page: var(--sophia-canvas);
+  --td-bg-color-container-hover: color-mix(in srgb, var(--sophia-ink) 5%, var(--sophia-paper));
+  --td-bg-color-secondarycontainer: color-mix(in srgb, var(--sophia-ink) 5%, var(--sophia-paper));
+  --td-component-stroke: var(--sophia-rule);
+  --td-component-border: color-mix(in srgb, var(--sophia-ink) 22%, var(--sophia-paper));
+  --td-text-color-primary: var(--sophia-ink);
+  --td-text-color-secondary: var(--sophia-muted);
+  --td-text-color-placeholder: color-mix(in srgb, var(--sophia-muted) 89%, var(--sophia-paper));
+}
+::selection {
+  color: var(--sophia-ink);
+  background-color: color-mix(in srgb, var(--td-brand-color) 19%, var(--sophia-paper));
+}
