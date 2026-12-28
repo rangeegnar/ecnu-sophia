@@ -1,20 +1,22 @@
 <p align="center">
-  <img src="src/frontend/src/assets/img/ecnu-sophia.svg" alt="华师思辨 · ECNU / Sophia" width="240">
+  <img src="src/frontend/src/assets/img/ecnu-sophia.svg" alt="华师思辨 · ECNU / Sophia" width="220">
 </p>
 
 # 思辨 Sophia · 哲学与人文设计知识库
 
-**设计之前，先思考。** Sophia 是一个基于 [Tencent WeKnora v0.9.3](https://github.com/Tencent/WeKnora/tree/v0.9.3) 的学生协作项目。我们把原典阅读、文献检索和设计讨论放在一个工作台里。例如，研究“留白”时，先找到《道德经》第十一章的原句，再讨论它与空间设计的关系。
+**设计之前，先思考。** *Before we design, we think.*
 
-界面保留 WeKnora 的登录、知识库、智能体和模型管理流程，使用华师主题。**这是独立学习项目，不是校方系统。请勿使用校园统一身份认证密码。**
+思辨 Sophia 是一个面向哲学阅读与设计讨论的学生协作项目。我们在 [WeKnora v0.9.3](https://github.com/Tencent/WeKnora/tree/v0.9.3) 的工作台上，把原典、论文和研读笔记放在一起。比如，讨论建筑里的「留白」时，可以先查《道德经》第十一章，再对照不同译本，分清哪些是原文，哪些是自己的设计解读。
 
-[快速部署](#快速部署) · [目录结构](#目录结构) · [模型和资料](#模型和资料) · [协作开发](CONTRIBUTING.md) · [提交问题](https://github.com/rangeegnar/ecnu-sophia/issues)
+[快速部署](#快速部署) · [模型和资料](#模型和资料) · [日常操作](#日常操作) · [目录结构](#目录结构) · [参与开发](#参与开发) · [反馈问题](https://github.com/rangeegnar/ecnu-sophia/issues)
 
-![思辨登录页与创建账户入口](src/docs/sophia-login.png)
+![思辨 Sophia 登录页：左侧为双语题签和四个阅读主题，右侧使用本机账号登录](src/docs/sophia-login.png)
+
+> 这是独立学习项目，不是华东师范大学官方系统。请使用本机实例的账号和独立密码，不要输入校园统一身份认证密码。模型只接入学校批准的 API，不需要本地 GPU。
 
 ## 快速部署
 
-目标环境为 Linux 或 Windows 的 WSL2（Ubuntu）。需要 Git、Bash、Python 3、curl、Docker 和支持 `include`、`!override`、`!reset` 的 Compose 插件。验证环境使用 Compose v5。WSL 请在 Linux 主目录内操作，不要把数据库放在挂载的 Windows 盘上。首次构建需要访问 Docker 镜像仓库和 npm，不需要 GPU 或本地模型。
+使用 Linux 或 Windows 的 WSL2（Ubuntu）。准备好 Git、Bash、Python 3、curl、Docker 和支持 `include`、`!override`、`!reset` 的 Docker Compose 插件。首次构建需要访问镜像仓库和 npm。WSL 用户请在 Linux 主目录中操作，不要把数据库放在 Windows 挂载盘上。
 
 ```bash
 git clone https://github.com/rangeegnar/ecnu-sophia.git
@@ -22,62 +24,102 @@ cd ecnu-sophia
 ./school start
 ```
 
-1. 根据提示填写**准备注册的管理员邮箱**，不是邮箱密码。非交互运行可先执行 `./school init <管理员邮箱>`，然后执行 `./school start`。脚本只在本机生成数据库密码、签名密钥和加密密钥。
-2. 等终端出现登录地址，打开 [正式站](http://127.0.0.1:18780/login)，选择「创建账户」。使用刚才填写的邮箱注册，第一个匹配的账号在尚无管理员时获得系统管理员权限。**没有默认账号或密码。**
-3. 创建所需账号后执行 `./school lock` 关闭公开注册，再执行 `./school check`。启动只监听本机回环地址，不要在开放注册时将站点暴露到公网。
+1. **初始化。** 按提示填写准备注册的管理员邮箱，无需邮箱密码。非交互部署可先运行 `./school init your-email@example.org`，再运行 `./school start`。数据库密码、签名密钥和加密密钥在本机生成。
+2. **注册。** 终端显示地址后，打开[本机登录页](http://127.0.0.1:18780/login)，选择「创建账户」，用上一步的邮箱注册。尚无系统管理员时，首个匹配该邮箱的账号将获得系统管理员权限。**没有默认账号或密码。**
+3. **关闭公开注册。** 创建好所需账号后运行 `./school lock`，再用 `./school check` 检查服务。默认只监听本机回环地址，不要将开放注册的实例暴露到公网。
 
-该部署只启动一套正式站。前端由本仓库的源码构建，后端和文档解析使用 WeKnora v0.9.3 镜像，数据写入本机 `data/State/`。克隆代码不会带来原站点的用户、文档、模型密钥或向量。
+**只看见「登录」？** 上图是已关闭公开注册的实例。已有实例请使用已创建的账号，或联系该实例的管理员。克隆仓库不会同步其他同学的账号、文档、向量或 API 密钥。
+
+## 模型和资料
+
+### 接入校园 API
+
+管理员打开[设置 → 模型管理](http://127.0.0.1:18780/platform/settings?section=models)，或点击知识库「待配置」提示旁的「模型管理」。选择「添加模型 → API」，按用途填写学校提供的 **Base URL、模型 ID 和 API Key**。这里添加的是接口配置，不需要上传模型权重。
+
+| 用途 | 什么时候用 | 配置要点 |
+| --- | --- | --- |
+| 对话 | 根据资料回答问题、比较观点、生成摘要 | 在知识库设置里选择用于摘要的模型 |
+| Embedding | 将文本转为向量，用于语义检索 | 建库前核对模型输出维度与索引维度 |
+| ReRank | 给初步召回的段落重新排序 | 按需配置，不替代 Embedding |
+
+纯文本研读无需视觉模型。没有获批的接口就保持相应功能停用。部署脚本限制本地模型来源、非 HTTPS 地址和常见本地域名，但**不会核验服务商是否获学校批准**。请勿将密钥写入源码、`VITE_*`、截图或 Issue。
+
+<details>
+<summary>查看模型管理界面 · 尚未添加模型时</summary>
+
+![管理员可直接选择对话、Embedding 或 ReRank，进入对应的 API 配置表单](src/docs/sophia-models.png)
+
+</details>
+
+### 从文档到研读
+
+1. **选择知识库。** 在左侧「知识库」新建或打开目标库。标有「待配置」时，先在该库设置里选择所需模型。仅在全局添加模型不会自动完成每个库的配置。
+2. **添加文档。** 有编辑权限的成员可在「文档 → 添加文档」上传获准使用的资料。看不到入口时，请先核对当前空间和知识库权限。只读成员可查看授权内容，不能上传。把文件放进 `data/KnowledgeBase/` 不会自动入库。
+3. **核对来源。** 等待文档处理完成，在「新对话」选定知识库后提问。例如：「只根据所选资料，对比两份译本对『无之以为用』的处理，分别列出原文和解释。」再打开引用的段落核对版本与上下文。
+
+<details>
+<summary>查看新对话界面 · 研读工作台</summary>
+
+![思辨研读工作台：左侧为知识库和会话导航，中央是提问输入框](src/docs/sophia-chat.png)
+
+</details>
+
+**换了向量模型，旧文档怎么办？** 更换模型或维度后，旧向量不能直接当作新模型的检索索引。先保留原库和原始资料，确认可用的导出或重新解析方式，再估算调用量。建议另建匹配维度的知识库，先用少量文档验证检索效果，再决定是否批量导入。详见[本机数据说明](data/README.md)。
+
+## 日常操作
+
+在仓库根目录运行 `./school`，不要直接启动 `src/docker-compose.yml`。下表适用于按上文新安装的实例。
+
+| 命令 | 作用 |
+| --- | --- |
+| `./school start` | 初始化或复用现有配置，构建前端并启动服务 |
+| `./school status` | 查看容器状态和端口 |
+| `./school check` | 检查登录页、[后端健康接口](http://127.0.0.1:18781/health)和数据库模型约束 |
+| `./school lock` | 关闭公开注册并应用配置 |
+| `./school build` | 只构建前端镜像；再次运行 `./school start` 才会更新站点 |
+| `./school logs` | 查看近期日志，分享前请移除私人信息 |
+| `./school stop` | 停止服务，保留数据 |
+
+- **Windows 入口**：可在 WSL 的项目目录双击 `Start.cmd` 或 `Stop.cmd`。`Import.cmd` 只打开知识库页，不会自动上传或调用模型。
+- **更新代码**：保存本地工作后，在 `main` 上执行 `git pull --ff-only`，再运行 `./school start`。端口冲突时同步调整 `runtime/.env` 中的 `FRONTEND_PORT`、`FRONTEND_BASE_URL` 和 `APP_PORT`，以终端显示的地址为准。
+- **迁移过的旧站**：沿用原有镜像、注册设置和数据挂载。`./school start` 不会自动换成新版前端，`init`、`build` 和 `lock` 也不会覆盖旧部署。需要验证新版时，请在独立目录安装并使用不同端口。不要删除或重新生成旧数据库配套的密钥。
 
 ## 目录结构
 
 ```text
 ecnu-sophia/
-├── school                  # 在仓库根目录启动、停止和检查正式站
-├── compose.yaml            # Compose 入口，加载初始化后的 runtime 配置
+├── school                  # 启动、停止和检查服务
+├── compose.yaml            # 加载本机 runtime 配置
 ├── Start.cmd / Stop.cmd / Import.cmd
 ├── runtime/
-│   ├── bootstrap.py        # 新安装的本机初始化
-│   ├── templates/          # 环境、端口、Nginx、模型策略模板
+│   ├── bootstrap.py        # 首次安装与注册策略
+│   ├── templates/          # 环境、端口、Nginx 和模型策略模板
 │   ├── api-only.sql        # 限制本地模型配置
-│   └── .env、config/       # 仅在本机生成，不入库
-├── data/                   # Git 中只保留说明；以下目录由脚本创建
+│   └── .env、config/       # 本机生成，不入库
+├── data/                   # 仓库中只保留说明
 │   ├── State/              # 数据库、上传文件、Redis、解析服务凭据
 │   ├── KnowledgeBase/      # 本机原始资料
 │   └── Database/           # 本机目录信息
-└── src/                    # 应用源码与上游文档
-    ├── frontend/           # Vue 页面、主题、图标
+└── src/
+    ├── frontend/src/       # Vue 页面、主题、图标与多语言文案
     ├── internal/           # Go 服务
     └── docreader/          # 文档解析
 ```
 
-仓库根目录是 `ecnu-sophia/`，不是 `src/`。请使用根目录的 `./school` 加载部署配置。不要直接运行 `src/docker-compose.yml` 或把旧仓库整个复制进 `src/`。
-
-## 日常操作
-
-| 命令 | 作用 |
-| --- | --- |
-| `./school start` | 首次初始化或在保留数据的前提下启动；自动构建前端 |
-| `./school status` | 查看容器状态和端口 |
-| `./school check` | 检查登录页、[后端健康接口](http://127.0.0.1:18781/health)和数据库模型约束 |
-| `./school lock` | 关闭公开注册并应用配置 |
-| `./school build` | 只构建前端镜像，运行中的界面在下一次 start 后更新 |
-| `./school logs` | 查看近期日志；分享前移除私人信息 |
-| `./school stop` | 停止服务，不删除数据 |
-
-Windows 可在 WSL 的项目目录双击 `Start.cmd` 或 `Stop.cmd`。`Import.cmd` 只打开知识库页，不会自动上传或产生模型费用。若修改默认端口，请用终端显示的地址。
-
-- **更新**：先保存本地修改，执行 `git pull --ff-only`，再执行 `./school start`。启动时会复用已有配置。使用旧版平铺源码目录的同学，建议在旁边重新克隆，避免把原站数据或环境文件一起移动。
-- **配置**：新安装会在 `runtime/` 生成指向仓库模板的相对链接，并复制一份可写的应用配置。端口冲突时同步调整 `runtime/.env` 中的 `FRONTEND_PORT`、`FRONTEND_BASE_URL` 和 `APP_PORT`。不要删除或重新生成已有数据库配套的密钥。
-- **已迁入的旧站**：保留原有镜像校验、注册设置和数据挂载，不会切换到新镜像；不支持自动覆盖式初始化、构建或更改注册策略。新安装不需要这些私有文件。
-
-## 模型和资料
-
-登录后进入 [设置 → 模型管理](http://127.0.0.1:18780/platform/settings?section=models)，选择「添加模型 → API」。按需配置学校批准的对话、Embedding 和 Rerank 服务，密钥只在本机填写。项目不启动本地推理服务，拒绝本地模型来源、非 HTTPS 地址和常见本地域名。这不等于校方域名白名单。
-
-选择向量模型后再创建知识库，通过「文档 → 添加文档」上传获准使用的资料。把文件放入 `data/KnowledgeBase/` 不会自动入库。切换向量模型或维度时需要重新向量化；建议另建知识库并先估算用量。详见[本机数据说明](data/README.md)。
-
 ## 参与开发
 
-从最新的 `main` 建分支，修改 `src/frontend/src/`，在自己的安装中运行 `./school build` 验证。若修改 Go 或解析服务源码，需要另行构建对应镜像。提交前阅读[协作指南](CONTRIBUTING.md)，检查暂存区，勿上传真实数据、配置或密钥。
+先在 [Issues](https://github.com/rangeegnar/ecnu-sophia/issues) 认领任务，再从最新的 `main` 建分支。没有写权限的同学请先 Fork，具体流程见[协作指南](CONTRIBUTING.md)。
 
-本项目基于 WeKnora v0.9.3 的源码快照，保留上游版权、[许可证](LICENSE)和[第三方声明](THIRD_PARTY_NOTICES.md)。[上游中文说明](src/README_CN.md)介绍通用功能，本项目的启动方式以本页为准。
+```bash
+git switch main
+git pull --ff-only
+git switch -c feat/reading-layout
+```
+
+前端沿用 WeKnora 的布局、权限和操作入口。修改[页面](src/frontend/src/views/)时，请复用[主题变量](src/frontend/src/assets/theme/theme.css)，同步更新[多语言文案](src/frontend/src/i18n/locales/)。在自己的新安装中运行 `./school build` 和 `./school start`，检查桌面、窄屏和明暗主题。默认后端和解析服务使用预构建镜像，修改 Go 或解析器源码需另行构建对应镜像。
+
+提交前检查 `git diff --cached`。PR 请附脱敏的真实界面截图与验证步骤，不要提交账号、密钥、课程资料或数据库。请另一位同学复核后再合并到 `main`。
+
+---
+
+项目保留 WeKnora 的上游版权、[许可证](LICENSE)和[第三方声明](THIRD_PARTY_NOTICES.md)。通用功能见[上游中文说明](src/README_CN.md)，本项目的部署方式以本页为准。
