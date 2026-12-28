@@ -363,7 +363,7 @@ export default {
     attachmentStillProcessing: '附件 {name} 仍在解析，请稍候'
   },
   createChat: {
-    title: '你好，我是思辨 Sophia，今天读点什么？',
+    title: '今天想读点什么？',
     newSessionTitle: '新会话',
     openProject: '选择项目',
     clearProject: '取消绑定',

@@ -363,7 +363,7 @@ export default {
     attachmentStillProcessing: 'Вложение {name} ещё обрабатывается'
   },
   createChat: {
-    title: 'Привет, я WeKnora — ваши знания всегда под рукой',
+    title: 'Что почитаем сегодня?',
     newSessionTitle: 'Новая сессия',
     openProject: 'Выбрать проект',
     clearProject: 'Снять привязку',

@@ -429,7 +429,7 @@ export default {
   },
   modelSettings: {
     title: 'Model Settings',
-    description: 'Use the ECNU campus API. Add a model for each task.',
+    description: 'Choose a task, then enter the endpoint, model ID and API key provided by ECNU.',
     moreActions: 'More actions',
     typeShort: {
       chat: 'Chat',

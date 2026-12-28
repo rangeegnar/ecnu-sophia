@@ -348,7 +348,7 @@ export default {
       },
       modelNamePlaceholder: {
         local: '例: llama2:latest',
-        remote: '例: gpt-4, claude-3-opus',
+        remote: '華東師範大学の API のモデル ID',
         localVllm: '例: llava:latest',
         remoteVllm: '例: gpt-4-vision-preview',
         remoteAsr: '例: whisper-1'
@@ -429,7 +429,7 @@ export default {
   },
   modelSettings: {
     title: 'モデル設定',
-    description: 'ローカルのOllamaやリモートAPIなど、さまざまな種類のAIモデルを管理します',
+    description: '用途を選び、華東師範大学が提供する API のエンドポイント、モデル ID、API キーを入力してください。',
     moreActions: 'その他の操作',
     typeShort: {
       chat: 'チャット',

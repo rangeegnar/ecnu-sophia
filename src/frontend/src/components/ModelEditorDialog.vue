@@ -1405,6 +1405,11 @@ const getModalDescription = () => {
 
 // 获取模型名称占位符
 const getModelNamePlaceholder = () => {
+      // Generic campus endpoints need the assigned ID, not the first catalog example.
+      if (formData.value.source === 'remote' && formData.value.provider === 'generic'
+        && ['chat', 'embedding', 'rerank'].includes(activeModelType.value)) {
+        return t('model.editor.modelNamePlaceholder.remote')
+      }
   const catalogModel = catalogEntries.value[0]
   if (formData.value.source === 'remote' && catalogModel) return catalogModel.id
   if (activeModelType.value === 'vllm') {

@@ -264,7 +264,7 @@ export default {
   },
   modelSettings: {
     title: '模型配置',
-    description: '请使用华东师范大学校园 API，按用途分别添加模型。',
+    description: '请使用华东师范大学校园 API。选择用途后，填写学校提供的接口地址、模型 ID 和 API Key。',
     copySuffix: ' 副本',
     builtinTag: '内置',
     moreActions: '更多操作',
@@ -388,17 +388,17 @@ export default {
     },
     rerank: {
       title: 'ReRank 模型',
-      desc: '配置用于结果重排序的模型',
+      desc: '对初步检索到的段落再次排序，让更相关的内容排在前面。',
       empty: '暂无 ReRank 模型'
     },
     embedding: {
       title: 'Embedding 模型',
-      desc: '配置用于文本向量化的嵌入模型',
+      desc: '将文本转成向量，用于语义检索。请先核对索引维度。',
       empty: '暂无 Embedding 模型'
     },
     chat: {
       title: '对话模型',
-      desc: '配置用于对话的大语言模型',
+      desc: '基于选定的文献回答问题、对比观点或梳理摘要。',
       empty: '暂无对话模型'
     },
     source: {

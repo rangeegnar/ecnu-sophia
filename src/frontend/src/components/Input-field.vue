@@ -3231,7 +3231,9 @@ defineExpose({
           <!-- 模型显示 -->
           <t-tooltip :content="modelTriggerTooltip" :disabled="!modelTriggerTooltip">
             <div class="model-display" :class="{ 'agent-controlled': isModelLockedByAgent }">
-              <div ref="modelButtonRef" class="model-selector-trigger" @click.stop="toggleModelSelector">
+              <button type="button" ref="modelButtonRef" class="model-selector-trigger"
+                :aria-expanded="showModelSelector" :aria-disabled="isModelLockedByAgent"
+                @click.stop="toggleModelSelector" @keydown.esc="showModelSelector = false">
                 <span class="model-selector-name">
                   {{ selectedModelDisplayName }}
                 </span>
@@ -3248,7 +3250,7 @@ defineExpose({
                   :class="{ 'rotate': showModelSelector }">
                   <path d="M2.5 4.5L6 8L9.5 4.5H2.5Z" />
                 </svg>
-              </div>
+              </button>
             </div>
           </t-tooltip>
           <t-popup v-if="!embeddedMode && reasoningLevels.length > 0" v-model:visible="showReasoningSelector"
@@ -4253,6 +4255,14 @@ const getImgSrc = (url: string) => {
 }
 
 .model-display {
+  button.model-selector-trigger {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    &:focus-visible { outline: 2px solid var(--td-brand-color); }
+    &[aria-expanded="true"], &:hover { background: var(--sophia-tint); }
+  }
+
   display: flex;
   align-items: center;
   margin-left: auto;

@@ -2,7 +2,8 @@
     <div class="dialogue-wrap">
         <div class="dialogue-answers">
             <div class="dialogue-title" style="--wails-draggable: drag">
-                <span style="--wails-draggable: drag">{{ $t('createChat.title') }}</span>
+                <span class="reading-room" lang="en">Sophia &nbsp;/&nbsp; Reading Room</span>
+                <h1>{{ $t('createChat.title') }}</h1>
             </div>
             <!-- 推荐问题 -->
             <div ref="sqContainerRef" class="suggested-questions-container">
@@ -32,13 +33,13 @@
                             </p>
                         </div>
                         <div class="suggested-questions-grid">
-                            <div v-for="(item, index) in suggestedQuestions" :key="item.question"
+                            <button type="button" v-for="(item, index) in suggestedQuestions" :key="item.question"
                                 class="suggested-question-card" :class="{ 'sq-card-visible': sqCardsRevealed }"
                                 :style="{ transitionDelay: sqCardsRevealed ? `${index * 50}ms` : '0ms' }"
                                 @click="handleSuggestedQuestionClick(item)">
                                 <span class="suggested-question-text">{{ item.question }}</span>
                                 <span v-if="item.source === 'faq'" class="suggested-question-badge faq">FAQ</span>
-                            </div>
+                            </button>
                         </div>
                     </div>
                 </transition>
@@ -320,8 +321,10 @@ async function openProjectDir() {
     flex: 1;
     display: flex;
     justify-content: center;
-    align-items: center;
-    // position: relative;
+    align-items: safe center;
+    min-width: 0;
+    padding: 24px clamp(16px, 4vw, 60px);
+    overflow-y: auto;
 }
 
 .dialogue-answers {
@@ -329,8 +332,19 @@ async function openProjectDir() {
     flex-flow: column;
     align-items: center;
     width: 100%;
-    max-width: 960px;
-    gap: 24px;
+    max-width: 880px;
+    gap: 20px;
+    min-width: 0;
+    :deep(.rich-input-container) {
+        box-sizing: border-box;
+        border-color: var(--td-component-border);
+        box-shadow: 0 4px 14px color-mix(in srgb, var(--sophia-ink) 5%, transparent);
+        &:focus-within {
+            border-color: var(--td-brand-color);
+            box-shadow: 0 0 0 3px var(--sophia-tint);
+        }
+    }
+
 
     :deep(.answers-input) {
         position: static;
@@ -400,29 +414,30 @@ async function openProjectDir() {
 }
 
 .dialogue-title {
-    display: flex;
-    color: var(--td-text-color-primary);
-    font-family: var(--app-font-family);
-    font-size: 28px;
-    font-weight: 600;
-    align-items: center;
-    margin-bottom: 0;
-
-    .icon {
-        display: flex;
-        width: 32px;
-        height: 32px;
-        justify-content: center;
+    text-align: center;
+    color: var(--sophia-ink);
+    .reading-room {
+        display: inline-flex;
         align-items: center;
-        border-radius: var(--app-radius-sm);
-        background: var(--td-bg-color-container);
-        box-shadow: var(--td-shadow-1);
-        margin-right: 12px;
-
-        .logo_img {
-            height: 24px;
-            width: 24px;
+        gap: 16px;
+        font: var(--sophia-folio);
+        font-weight: 600;
+        letter-spacing: .17em;
+        text-transform: uppercase;
+        color: var(--td-brand-color);
+        &::before, &::after {
+            content: '';
+            width: clamp(22px, 4vw, 52px);
+            height: 1px;
+            background: var(--sophia-gold);
         }
+    }
+    h1 {
+        margin: 16px 0 0;
+        font: var(--sophia-title);
+        font-size: clamp(1.65rem, 2.7vw, 2.5rem);
+        letter-spacing: .04em;
+        text-wrap: balance;
     }
 }
 
@@ -469,6 +484,13 @@ async function openProjectDir() {
 }
 
 .suggested-question-card {
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    &:focus-visible {
+        outline: 2px solid var(--td-brand-color);
+        outline-offset: 2px;
+    }
     opacity: 0;
     transform: translateY(8px) scale(0.97);
     transition:
@@ -494,6 +516,18 @@ async function openProjectDir() {
 
     &.sq-card-visible:active {
         transform: scale(0.98);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .suggested-questions-container, .suggested-questions-inner,
+    .sq-slide-fade-enter-active, .sq-slide-fade-leave-active, .suggested-question-card {
+        animation: none;
+        transition: none;
+    }
+    .suggested-question-card, .suggested-question-card.sq-card-visible:active {
+        opacity: 1;
+        transform: none;
     }
 }
 </style>

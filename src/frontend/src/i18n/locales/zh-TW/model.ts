@@ -264,7 +264,7 @@ export default {
   },
   modelSettings: {
     title: '模型設定',
-    description: '請使用華東師範大學校園 API，按用途分別新增模型。',
+    description: '請使用華東師範大學校園 API。選擇用途後，填入學校提供的端點、模型 ID 和 API Key。',
     copySuffix: ' 副本',
     builtinTag: '內建',
     moreActions: '更多操作',

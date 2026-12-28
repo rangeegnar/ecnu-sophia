@@ -264,7 +264,7 @@ export default {
   },
   modelSettings: {
     title: '모델 설정',
-    description: '다양한 유형의 AI 모델을 관리합니다. Ollama 로컬 모델과 원격 API를 지원합니다',
+    description: '용도를 선택한 후 화동사범대학교에서 제공하는 API 주소, 모델 ID, API 키를 입력하세요.',
     copySuffix: ' 사본',
     builtinTag: '기본제공',
     moreActions: '추가 작업',
@@ -580,7 +580,7 @@ export default {
       },
       modelNamePlaceholder: {
         local: '예: llama2:latest',
-        remote: '예: gpt-4, claude-3-opus',
+        remote: '화동사범대학교 API의 모델 ID',
         localVllm: '예: llava:latest',
         remoteVllm: '예: gpt-4-vision-preview',
         remoteAsr: '예: whisper-1'

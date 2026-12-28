@@ -339,7 +339,7 @@ export default {
     }
   },
   createChat: {
-    title: 'Hello, I’m Sophia. What shall we read today?',
+    title: 'What shall we read today?',
     newSessionTitle: 'New Session',
     openProject: 'Select project',
     clearProject: 'Clear',
