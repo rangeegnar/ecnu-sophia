@@ -1,3 +1,4 @@
+import { projectCloneUrl } from '@/config/projectRepository'
 // Curated sample texts for the chunking debug drawer. Each preset is sized
 // to ≈2000–4000 characters and shaped to exercise a distinct tier of the
 // chunker, so users can quickly see how their config behaves on realistic
@@ -49,25 +50,23 @@ WeKnora 是一个基于 LLM 的开源企业知识框架，集 RAG 问答、ReAct
 
 每个连接器实现统一的 \`DataSource\` 接口，新增数据源约 200 行代码。
 
-## 快速开始
+## 快速开始：思辨 Sophia 校园版
 
 ### 环境要求
 
 - Docker 20.10+ 与 Docker Compose v2
 - 至少 8GB 内存、20GB 磁盘空间
-- 如需本地运行 LLM，建议 NVIDIA GPU 24GB 以上显存
+- 校园版模型通过学校提供的 API 接入
 
 ### 启动命令
 
 \`\`\`bash
-git clone https://github.com/Tencent/WeKnora && cd WeKnora
-cp .env.example .env       # 修改你的模型与数据库配置
-make dev-start             # 启动 postgres / redis / qdrant
-make dev-app               # 启动后端，热重载
-make dev-frontend          # 启动前端，自动刷新
+git clone ${projectCloneUrl} && cd ecnu-sophia
+./school start
+./school check
 \`\`\`
 
-打开浏览器访问 http://localhost:5173 即可。
+打开浏览器访问 http://127.0.0.1:18780 即可。
 
 ## 架构概览
 
