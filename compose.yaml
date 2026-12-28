@@ -1,0 +1,8 @@
+name: school
+include:
+  - path:
+      - ./runtime/docker-compose.yml
+      - ./runtime/compose.local.yaml
+      - ./runtime/api.yaml
+    project_directory: ./runtime
+    env_file: ./runtime/.env

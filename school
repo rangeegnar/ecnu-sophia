@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Production only. Resolve paths from this file, never from the caller's cwd.
+set -euo pipefail
+umask 077
+cd -- "$(dirname -- "$(realpath -- "$0")")"
+unset COMPOSE_PROFILES COMPOSE_PROJECT_NAME COMPOSE_FILE COMPOSE_ENV_FILES
+mode=${1:-status}
+legacy=0
+if [[ -e data/State/.copied || -e runtime/images.json ]]; then
+    # Preserve pinned images and bind mounts on an existing imported installation.
+    [[ -f data/State/.copied && -f runtime/images.json && -f runtime/check.py ]] || {
+        echo "旧部署不完整，拒绝创建空库。" >&2; exit 1;
+    }
+    legacy=1
+    project=school
+else
+    project=ecnu-sophia
+fi
+dc() { docker compose -p "$project" -f "$PWD/compose.yaml" "$@"; }
+bootstrap() { python3 -B runtime/bootstrap.py "$@"; }
+preflight() {
+    if ((legacy)); then python3 runtime/check.py; else bootstrap verify; fi
+    dc config -q
+    local other
+    other=$(docker ps -a --filter "label=com.docker.compose.project=$project" \
+        --format '{{.Label "com.docker.compose.project.working_dir"}}' | grep -Fvx -- "$PWD" || true)
+    [[ -z "$other" ]] || { echo "同名项目已在其他目录运行，停止操作。" >&2; exit 1; }
+}
+port() { dc port "$1" "$2" | awk -F: 'NR==1 {print $NF}'; }
+pg() {
+    dc exec -T postgres sh -ec 'exec psql -XqAt -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+}
+check() {
+    if ((legacy)); then python3 runtime/check.py --live; fi
+    local ui api
+    ui=$(port frontend 80); api=$(port app 8080)
+    [[ "$ui" =~ ^[0-9]+$ && "$api" =~ ^[0-9]+$ ]]
+    curl --noproxy '*' -fsS --max-time 10 -o /dev/null -w 'UI HTTP %{http_code}\n' "http://127.0.0.1:$ui/login"
+    curl --noproxy '*' -fsS --max-time 10 -o /dev/null -w 'App HTTP %{http_code}\n' "http://127.0.0.1:$api/health"
+    pg <<<"SELECT count(*) FROM pg_constraint WHERE conname='school_api_models_only' AND convalidated AND conrelid='models'::regclass;" | grep -qx 1 || {
+        echo "API 模型约束未生效。" >&2; exit 1;
+    }
+    echo "http://127.0.0.1:$ui/login"
+}
+case "$mode" in
+    init)
+        (( !legacy )) || { echo "已有正式站，不允许覆盖初始化。" >&2; exit 1; }
+        bootstrap init "${2:-}"; preflight; exit ;;
+    start|up)
+        if (( !legacy )) && [[ ! -e runtime/.env ]]; then
+            email=${2:-}
+            if [[ -z "$email" && -t 0 ]]; then read -rp '首次注册管理员邮箱: ' email; fi
+            bootstrap init "$email"
+        fi ;;
+    build|lock)
+        (( !legacy )) || { echo "旧部署已锁定镜像和注册策略，不自动覆盖。" >&2; exit 1; } ;;
+    stop|check|status|ps|logs) ;;
+    *) echo 'Usage: ./school init EMAIL | start [EMAIL] | status | check | logs | stop | build | lock' >&2; exit 2 ;;
+esac
+preflight
+case "$mode" in
+    start|up|lock)
+        if ((legacy)); then
+            dc up -d --no-build --pull never --wait --wait-timeout 240
+        else
+            if [[ "$mode" == lock ]]; then bootstrap lock; fi
+            dc build frontend
+            dc up -d --no-build --wait --wait-timeout 360 app
+            pg <runtime/api-only.sql
+            dc up -d --no-build --wait --wait-timeout 360 frontend
+        fi
+        check ;;
+    build) dc build frontend ;;
+    check) check ;;
+    status|ps) dc ps -a ;;
+    logs) dc logs --tail 70 ;;
+    stop) dc stop --timeout 60 ;;
+esac

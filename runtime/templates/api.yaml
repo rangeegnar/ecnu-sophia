@@ -1,0 +1,14 @@
+# No local inference stack. Hide the parser image's bundled ONNX weights.
+services:
+  app:
+    environment:
+      OLLAMA_BASE_URL: http://127.0.0.1:1
+      OLLAMA_OPTIONAL: "true"
+      SSRF_WHITELIST_EXTRA: ""
+      WEKNORA_SANDBOX_DOCKER_ENABLED: "false"
+  docreader:
+    volumes: !override
+      - ../data/State/docreader-auth:/run/docreader-auth:ro
+      - ./disabled:/app/.venv/lib/python3.10/site-packages/rapidocr/models:ro
+      - ./disabled:/app/.venv/lib/python3.10/site-packages/magika/models:ro
+      - ./disabled:/app/.venv/lib/python3.10/site-packages/onnxruntime/datasets:ro

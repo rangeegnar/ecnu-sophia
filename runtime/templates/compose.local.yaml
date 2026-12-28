@@ -1,0 +1,73 @@
+# Included relative to runtime/. No external database or model services.
+services:
+  frontend:
+    container_name: !reset null
+    image: ecnu-sophia-ui:local
+    pull_policy: never
+    build:
+      context: ../src/frontend
+      args:
+        VITE_FRONTEND_COMMIT: sophia
+    ports: !override ["127.0.0.1:${FRONTEND_PORT:-18780}:80"]
+    volumes: !override
+      - type: bind
+        source: ./templates/nginx.conf
+        target: /etc/nginx/templates/default.conf.template
+        read_only: true
+        bind: {create_host_path: false}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1/login || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  app:
+    container_name: !reset null
+    build: !reset null
+    image: wechatopenai/weknora-app:v0.9.3
+    ports: !override ["127.0.0.1:${APP_PORT:-18781}:8080"]
+    environment:
+      GOMEMLIMIT: 750MiB
+      GOMAXPROCS: "4"
+      FRONTEND_BASE_URL: http://127.0.0.1:${FRONTEND_PORT:-18780}
+    healthcheck:
+      interval: 6s
+      retries: 15
+    volumes: !override
+      - type: bind
+        source: ../data/State/files
+        target: /data/files
+        bind: {create_host_path: false}
+      - ../data/State/docreader-auth:/run/docreader-auth:ro
+      - type: bind
+        source: ./config/config.yaml
+        target: /app/config/config.yaml
+        bind: {create_host_path: false}
+  postgres:
+    container_name: !reset null
+    shm_size: 256mb
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "${DB_USER}", "-d", "${DB_NAME}"]
+      interval: 4s
+      timeout: 4s
+      retries: 18
+    volumes: !override
+      - type: bind
+        source: ../data/State/postgres
+        target: /var/lib/postgresql/data
+        bind: {create_host_path: false}
+  redis:
+    container_name: !reset null
+    restart: unless-stopped
+    volumes: !override
+      - ../data/State/redis:/data
+  docreader-auth-init:
+    image: wechatopenai/weknora-docreader:v0.9.3
+    user: "${SOPHIA_UID:?run ./school init}:${SOPHIA_GID:?run ./school init}"
+    volumes: !override
+      - ../data/State/docreader-auth:/run/docreader-auth
+  docreader:
+    container_name: !reset null
+    build: !reset null
+    image: wechatopenai/weknora-docreader:v0.9.3
+    healthcheck:
+      interval: 6s
